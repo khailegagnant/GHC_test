@@ -1,0 +1,36 @@
+
+version: 2
+
+
+sources:
+  - name: da_bronze_layer
+    description: "Raw data replicated from the MySQL source database."
+    database: "postgres" 
+    schema: bronze 
+    
+  # alle 23 Tables
+    tables:
+      - name: LOG_time
+      - name: loyalty_programs
+      - name: categories
+      - name: brands
+      - name: suppliers
+      - name: promotions
+      - name: campaigns
+      - name: customers
+      - name: stores
+      - name: products
+      - name: payments
+      - name: employees
+      - name: inventory
+      - name: stock_movements
+      - name: purchase_orders
+      - name: pricing_history
+      - name: discount_rules
+      - name: tax_rules
+      - name: sales_transactions
+      - name: sales_items
+      - name: returns
+      - name: shipments
+      - name: customer_feedback
+      - name: store_visits

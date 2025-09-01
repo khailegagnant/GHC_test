@@ -1,0 +1,402 @@
+version : 2
+
+models:
+  - name: dim_stores
+    columns:
+      - name: store_id
+        tests:
+          - unique
+          - not_null
+      - name: store_name
+        tests:
+          - not_null
+      - name: location
+      - name: manager_name
+      - name: last_update_ts
+        tests:
+          - not_null
+
+
+  - name: dim_employees
+    columns:
+      - name: employee_id
+        tests:
+          - unique
+      - name: employee_name
+   
+      - name: role
+      - name: store_id
+      - name: last_update_ts
+    
+
+
+  - name: dim_date
+    columns:
+      - name: date_key
+        tests:
+          - unique
+          - not_null
+      - name: full_date
+        tests:
+          - not_null
+      - name: year
+        tests:
+          - not_null
+      - name: quarter_of_year
+        tests:
+          - not_null
+      - name: month_of_year
+        tests:
+          - not_null
+      - name: month_name
+        tests:
+          - not_null
+      - name: day_of_week
+        tests:
+          - not_null
+      - name: day_of_week_name
+        tests:
+          - not_null
+      - name: day_of_month
+        tests:
+          - not_null
+      - name: day_of_year
+        tests:
+          - not_null
+      - name: week_of_year
+        tests:
+          - not_null
+      - name: is_weekend_flag
+        tests:
+          - not_null
+
+  - name: dim_promotions
+    columns:
+      - name: promotion_id
+        tests:
+          - unique
+      - name: promotion_name
+      - name: start_date
+      - name: end_date
+      - name: last_update_ts
+     
+
+  - name: dim_suppliers
+    columns:
+      - name: supplier_id
+        tests:
+          - unique
+
+      - name: supplier_name
+      - name: contact_info
+      - name: last_update_ts
+   
+
+
+  - name: dim_campaigns
+    columns:
+      - name: campaign_id
+        tests:
+          - unique
+      - name: campaign_name
+      - name: budget
+      - name: start_date
+      - name: end_date
+      - name: last_update_ts
+
+
+  - name: fact_sales
+    columns:
+      - name: item_id
+        tests:
+          - unique
+          - not_null
+
+ 
+
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+      - name: store_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_stores')
+              field: store_id
+      - name: employee_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_employees')
+              field: employee_id
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+
+      # --- Measure Tests ---
+
+      - name: quantity
+        tests:
+          - not_null
+      - name: net_amount
+        tests:
+          - not_null
+
+
+  - name: fact_returns
+    columns:
+      - name: return_id
+        tests:
+          - unique
+          - not_null
+
+      # --- Foreign Key / Referential Integrity Tests ---
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+      - name: store_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_stores')
+              field: store_id
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+
+      - name: transaction_id
+        tests:
+          - not_null
+      - name: reason
+        tests:
+          - not_null
+          
+      - name: return_quantity
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1] # should always be 1 
+      - name: return_amount
+        tests:
+          - not_null
+
+  # - name: fact_returns
+  #   columns:
+  #     - name: return_id
+  #       tests:
+  #         - unique
+  #         - not_null
+
+  #     # --- Foreign Key / Referential Integrity Tests ---
+
+  #     - name: customer_id
+  #       tests:
+  #         - not_null
+  #         - relationships:
+  #             to: ref('dim_customers')
+  #             field: customer_id
+  #     - name: product_id
+  #       tests:
+  #         - not_null
+  #         - relationships:
+  #             to: ref('dim_products')
+  #             field: product_id
+  #     - name: store_id
+  #       tests:
+  #         - not_null
+  #         - relationships:
+  #             to: ref('dim_stores')
+  #             field: store_id
+  #     - name: date_key # The test for dim_date is now included
+  #       tests:
+  #         - not_null
+  #         - relationships:
+  #             to: ref('dim_date')
+  #             field: date_key
+
+  #     # --- Measure Tests ---
+  #     - name: return_quantity
+  #       tests:
+  #         - not_null
+  #     - name: return_amount
+  #       tests:
+  #         - not_null
+
+
+  - name: fact_purchase_orders
+    columns:
+      - name: order_id
+        tests:
+          - unique
+          - not_null
+
+      # --- Foreign Key / Referential Integrity Tests (using natural keys) ---
+
+      - name: supplier_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_suppliers')
+              field: supplier_id
+      - name: store_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_stores')
+              field: store_id
+      - name: order_date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+
+      - name: status
+        tests:
+          - not_null
+
+  - name: fact_store_visits
+    columns:
+      - name: visit_id
+        tests:
+          - unique
+          - not_null
+
+      # --- Foreign Key / Referential Integrity Tests (using natural keys) ---
+
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: store_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_stores')
+              field: store_id
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+
+      # --- Measure Tests ---
+      - name: visit_count
+        tests:
+          - not_null
+
+
+
+  - name: fact_inventory
+    columns:
+      - name: inventory_id
+        tests:
+          - unique
+          - not_null
+
+      # --- Foreign Key / Referential Integrity Tests (using natural keys) ---
+
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+      - name: store_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_stores')
+              field: store_id
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+
+      # --- Measure Tests ---
+      - name: quantity_on_hand
+        tests:
+          - not_null
+
+
+
+
+
+######
+#3d
+
+
+  - name: dim_customers
+    columns:
+      - name: customer_version_key 
+        tests:
+          - unique
+          - not_null
+
+      - name: customer_id 
+        tests:
+          - not_null
+
+      - name: customer_name
+      - name: email
+      - name: loyalty_program_name
+      
+   
+      - name: valid_from
+        tests:
+          - not_null
+
+      - name: valid_to
+      - name: dbt_valid_from
+
+
+
+
+  - name: dim_products
+    columns:
+      - name: product_version_key
+        tests:
+          - unique
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+      - name: product_name
+      - name: price
+      - name: category_name
+      - name: brand_name
+      - name: supplier_name
+      - name: valid_from
+        tests:
+          - not_null
+      - name: valid_to
+      - name: dbt_valid_from

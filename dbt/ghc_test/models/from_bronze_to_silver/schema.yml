@@ -1,0 +1,772 @@
+version: 2
+
+
+
+models:
+
+
+# loyalty_programs
+  - name: stg_loyalty_programs
+    columns:
+      - name: loyalty_program_id
+        tests:
+          - unique
+          - not_null
+      - name: loyalty_program_name
+      - name: points_per_dollar
+      - name: last_update_ts
+
+
+  - name: invalid_stg_loyalty_programs
+    columns:
+      - name: loyalty_program_id
+        tests:
+          - unique
+      - name: loyalty_program_name
+      - name: points_per_dollar
+      - name: last_update_ts
+
+# categories
+  - name: stg_categories
+    columns:
+      - name: category_id
+        tests:
+          - unique
+          - not_null
+      - name: category_name
+      - name: last_update_ts
+
+
+  - name: invalid_stg_categories
+    columns:
+      - name: category_id
+        tests:
+          - unique
+      - name: category_name
+      - name: last_update_ts
+
+
+
+# brands
+  - name: stg_brands
+    columns:
+      - name: brand_id
+        tests:
+          - unique
+      - name: brand_name
+      - name: last_update_ts
+
+  - name: invalid_stg_brands
+    columns:
+      - name: brand_id
+        tests:
+          - unique
+      - name: brand_name
+      - name: last_update_ts
+      
+
+# suppliers
+
+  - name: stg_suppliers
+    columns:
+      - name: supplier_id
+        tests:
+          - unique
+          - not_null
+      - name: supplier_name
+      - name: contact_info
+      - name: last_update_ts
+
+
+
+  - name: invalid_stg_suppliers
+    columns:
+      - name: supplier_id
+        tests:
+          - unique
+
+      - name: supplier_name
+      - name: contact_info
+      - name: last_update_ts
+
+
+
+ 
+# stores
+
+  - name: stg_stores
+    columns:
+      - name: store_id
+        tests:
+          - unique
+          - not_null
+      - name: store_name
+      - name: location
+      - name: manager_id
+        tests:
+          - not_null
+      - name: last_update_ts
+
+
+  - name: invalid_stg_stores
+    columns:
+      - name: store_id
+        tests:
+          - unique
+      - name: store_name
+      - name: location
+      - name: manager_id
+      - name: last_update_ts
+
+
+# payments
+
+  - name: stg_payments
+    columns:
+      - name: payment_id
+        tests:
+          - unique
+          - not_null
+      - name: method
+      - name: status
+      - name: paid_at
+
+      - name: last_update_ts
+
+
+  - name: invalid_stg_payments
+    columns:
+      - name: payment_id
+        tests:
+          - unique
+   
+      - name: method
+
+      - name: status
+      - name: paid_at
+      - name: last_update_ts
+
+
+# promotions
+
+  - name: stg_promotions
+    columns:
+      - name: promotion_id
+        tests:
+          - unique
+          - not_null
+      - name: promotion_name
+      - name: start_date
+        tests:
+          - not_null
+      - name: end_date
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= start_date "   #"start_date <= end_date"
+      - name: last_update_ts
+
+
+  - name: invalid_stg_promotions
+    columns:
+      - name: promotion_id
+        tests:
+          - unique
+      - name: promotion_name
+      - name: start_date
+      - name: end_date
+      - name: last_update_ts
+
+# campaigns
+
+  - name: stg_campaigns
+    columns:
+      - name: campaign_id
+        tests:
+          - unique
+          - not_null
+      - name: campaign_name
+      - name: budget
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"    #"budget >= 0"
+      - name: start_date
+        tests:
+          - not_null
+      - name: end_date
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= start_date"  #  "start_date <= end_date"
+      - name: last_update_ts
+
+
+  - name: invalid_stg_campaigns
+    columns:
+      - name: campaign_id
+        tests:
+          - unique
+ 
+      - name: campaign_name
+      - name: budget
+      - name: start_date
+      - name: end_date
+      - name: last_update_ts
+
+
+# customers
+
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_name
+        tests:
+          - not_null
+      - name: email
+      - name: phone
+      - name: loyalty_program_id
+        tests:
+          - not_null
+      - name: created_at
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: " <= current_date"
+      - name: last_update_ts
+
+  - name: invalid_stg_customers
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+      - name: customer_name
+      - name: email
+      - name: phone
+      - name: loyalty_program_id
+      - name: created_at
+      - name: last_update_ts
+
+
+# employees
+
+  - name: stg_employees
+    columns:
+      - name: employee_id
+        tests:
+          - unique
+          - not_null
+      - name: employee_name
+
+      - name: role
+      - name: store_id
+      - name: last_update_ts
+
+
+  - name: invalid_stg_employees
+    columns:
+      - name: employee_id
+        tests:
+          - unique
+
+      - name: employee_name
+      - name: role
+      - name: store_id
+      - name: last_update_ts
+
+
+# products
+
+  - name: stg_products
+    columns:
+      - name: product_id
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+      - name: category_id
+        tests:
+          - not_null
+      - name: brand_id
+        tests:
+          - not_null
+      - name: supplier_id
+        tests:
+          - not_null
+      - name: price
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: " >= 0"
+      - name: created_at
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: " <= current_date"
+      - name: season
+      - name: last_update_ts
+
+  - name: invalid_stg_products
+    columns:
+      - name: product_id
+        tests:
+          - unique
+
+      - name: product_name
+
+      - name: category_id
+      - name: brand_id
+      - name: supplier_id
+      - name: price
+      - name: created_at
+      - name: season
+      - name: last_update_ts
+
+
+
+# sales trans
+  - name: stg_sales_transactions
+    columns:
+      - name: transaction_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+      - name: store_id
+        tests:
+          - not_null
+      - name: employee_id
+        tests:
+          - not_null
+      - name: transaction_date
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "<= current_date"
+      - name: total_amount
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+      - name: payment_id
+        tests:
+          - not_null
+      - name: last_update_ts
+
+
+  - name: invalid_stg_sales_transactions
+    columns:
+      - name: transaction_id
+        tests:
+          - unique
+      - name: customer_id
+      - name: store_id
+      - name: employee_id
+      - name: transaction_date
+      - name: total_amount
+      - name: payment_id
+      - name: last_update_ts
+
+
+# sales items
+
+  - name: stg_sales_items
+    columns:
+      - name: item_id
+        tests:
+          - unique
+          - not_null
+      - name: transaction_id
+        tests:
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+      - name: quantity
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "> 0"
+      - name: unit_price
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+      - name: discount
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+      - name: tax
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+      - name: last_update_ts
+
+
+  - name: invalid_stg_sales_items
+    columns:
+      - name: item_id
+        tests:
+          - unique
+
+      - name: transaction_id
+
+      - name: product_id
+      - name: quantity
+      - name: unit_price
+
+      - name: discount
+        
+      - name: tax
+      - name: last_update_ts
+
+
+# inventory
+
+  - name: stg_inventory
+    columns:
+      - name: inventory_id
+        tests:
+          - not_null
+          - unique
+      - name: store_id
+        tests:
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+      - name: quantity
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+      - name: last_updated
+        tests:
+          - not_null
+      - name: last_update_ts
+        tests:
+          - not_null
+
+  - name: invalid_stg_inventory
+    columns:
+      - name: inventory_id
+        tests:
+          - unique
+      - name: store_id
+      - name: product_id
+
+      - name: quantity
+      - name: last_updated
+      - name: last_update_ts
+
+#  stock movements
+
+  - name: stg_stock_movements
+    columns:
+      - name: movement_id
+        tests:
+          - not_null
+          - unique
+      - name: product_id
+        tests:
+          - not_null
+      - name: store_id
+        tests:
+          - not_null
+      - name: movement_type
+      - name: quantity
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "> 0"
+      - name: movement_date
+        tests:
+          - not_null
+      - name: last_update_ts
+
+
+
+  - name: invalid_stg_stock_movements
+    columns:
+      - name: movement_id
+        tests:
+          - unique
+      - name: product_id
+  
+      - name: store_id
+      - name: movement_type
+      - name: quantity
+      - name: movement_date
+      - name: last_update_ts
+
+#purchase orders
+
+  - name: stg_purchase_orders
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - unique
+      - name: supplier_id
+        tests:
+          - not_null
+      - name: order_date
+        tests:
+          - not_null
+      - name: status
+      - name: last_update_ts
+
+
+
+  - name: invalid_stg_purchase_orders
+    columns:
+      - name: order_id
+        tests:
+          - unique
+      - name: supplier_id
+      - name: order_date
+      - name: status
+      - name: last_update_ts
+
+# shipments
+  - name: stg_shipments
+    columns:
+      - name: shipment_id
+        tests:
+          - not_null
+          - unique
+      - name: order_id
+        tests:
+          - not_null
+      - name: store_id
+        tests:
+          - not_null
+      - name: shipped_date
+        tests:
+          - not_null
+      - name: received_date
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= shipped_date"
+      - name: last_update_ts
+        tests:
+          - not_null
+
+
+  - name: invalid_stg_shipments
+    columns:
+      - name: shipment_id
+        tests:
+          - unique
+      - name: order_id
+      - name: store_id
+      - name: shipped_date
+      - name: received_date
+      - name: last_update_ts
+
+
+#returns
+
+  - name: stg_returns
+    columns:
+      - name: return_id
+        tests:
+          - not_null
+          - unique
+      - name: item_id
+        tests:
+          - not_null
+      - name: reason
+        tests:
+          - not_null
+      - name: return_date
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "<= current_date"
+      - name: last_update_ts
+
+
+
+  - name: invalid_stg_returns
+    columns:
+      - name: return_id
+        tests:
+         
+          - unique
+      - name: item_id
+      - name: reason
+   
+      - name: return_date
+      - name: last_update_ts
+
+
+# customer feedback
+
+  - name: stg_customer_feedback
+    columns:
+      - name: feedback_id
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        tests:
+          - not_null
+      - name: store_id
+        tests:
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+      - name: rating
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3,4,5]
+      - name: comments
+      - name: feedback_date
+
+      - name: last_update_ts
+
+
+
+
+  - name: invalid_stg_customer_feedback
+    columns:
+      - name: feedback_id
+        tests:
+          - unique
+      - name: customer_id
+      - name: store_id
+
+      - name: product_id
+      - name: rating
+        
+      - name: comments
+        
+      - name: feedback_date
+      - name: last_update_ts
+
+
+# store visits
+
+  - name: stg_store_visits
+    columns:
+      - name: visit_id
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        tests:
+          - not_null
+      - name: store_id
+        tests:
+          - not_null
+      - name: visit_date
+        
+      - name: last_update_ts
+
+
+
+  - name: invalid_stg_store_visits
+    columns:
+      - name: visit_id
+        tests:
+          - unique
+      - name: customer_id
+      - name: store_id
+      - name: visit_date
+      - name: last_update_ts
+
+
+# pricing history
+
+
+# discount rules
+
+  - name: stg_discount_rules
+    columns:
+      - name: rule_id
+        tests:
+          - not_null
+          - unique
+      - name: product_id
+        tests:
+          - not_null
+      - name: discount_type
+        tests:
+          - not_null
+      - name: discount_value
+        tests:
+
+          - dbt_utils.expression_is_true:
+              expression: " >= 0"
+      - name: valid_from
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: " <= valid_to"         
+      - name: valid_to
+        tests:
+          - not_null
+      - name: last_update_ts
+
+
+
+
+
+  - name: invalid_stg_discount_rules
+    columns:
+      - name: rule_id
+        tests:
+         
+          - unique
+      - name: product_id
+      - name: discount_type
+      - name: discount_value
+      - name: valid_from
+      - name: valid_to
+      - name: last_update_ts
+      - name: valid_date_order
+
+
+# tax rules
+
+  - name: stg_tax_rules
+    columns:
+      - name: tax_id
+        tests:
+          - not_null
+          - unique
+      - name: product_id
+        tests:
+          - not_null
+      - name: tax_rate
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+      - name: region
+      - name: last_update_ts
+
+
+
+  - name: invalid_stg_tax_rules
+    columns:
+      - name: tax_id
+        tests:
+          - unique
+      - name: product_id
+      - name: tax_rate
+      - name: region
+      - name: last_update_ts
+
+

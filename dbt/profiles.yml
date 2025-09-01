@@ -1,0 +1,27 @@
+ghc_test:
+  outputs:
+    dev:
+      dbname: postgres
+      host: khaint17-rds-postgres.ceahrljdchqz.us-east-1.rds.amazonaws.com  #host.docker.internal
+      pass: '78964264'
+      port: 5432
+      schema: bronze
+      threads: 3
+      type: postgres
+      user: postgres
+  target: dev
+
+
+
+# ghc_test:
+#   outputs:
+#     dev:
+#       dbname: postgres
+#       host: khaint17-rds-postgres.ceahrljdchqz.us-east-1.rds.amazonaws.com
+#       pass: '78964264'
+#       port: 5432
+#       schema: bronze
+#       threads: 1
+#       type: postgres
+#       user: postgres
+#   target: dev

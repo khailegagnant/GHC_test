@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+
+# Log files
+logs/
+*.log
+
+# Data folder - contents here are generated and should not be in git
+data/

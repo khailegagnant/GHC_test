@@ -1,0 +1,42 @@
+version: 2
+
+snapshots:
+  - name: snap_customers
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+      - name: customer_name
+      - name: loyalty_program_name
+      - name: created_at
+      - name: dbt_valid_from
+        tests:
+          - not_null
+      - name: dbt_valid_to
+      - name: dbt_scd_id
+        tests:
+          - unique
+          - not_null
+
+
+  - name: snap_products
+    columns:
+      - name: product_id
+        tests:
+          - not_null
+      - name: product_name
+      - name: price
+      - name: created_at
+      - name: season
+      - name: category_name
+      - name: brand_name
+      - name: supplier_name
+      - name: last_update_ts
+      - name: dbt_valid_from
+        tests:
+          - not_null
+      - name: dbt_valid_to
+      - name: dbt_scd_id
+        tests:
+          - unique
+          - not_null
